@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0c0c10">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="FitPlan">
+<title>FitPlan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0c0c10;--card:#16161f;--card2:#1e1e2a;--card3:#252535;
+  --ac:#a78bfa;--ac2:#7c3aed;--green:#34d399;--amber:#fbbf24;
+  --blue:#60a5fa;--red:#f87171;--pink:#f472b6;
+  --txt:#eeecff;--txt2:#9898b8;--txt3:#5c5c7a;
+  --border:rgba(167,139,250,0.12);--border2:rgba(167,139,250,0.22);
+  --r:14px;--rsm:9px;--nav:64px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg)}
+body{font-family:'DM Sans',sans-serif;color:var(--txt);overscroll-behavior:none}
+
+.hdr{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(12,12,16,.95);backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 16px;
+  height:calc(54px + env(safe-area-inset-top,0px));
+  padding-top:env(safe-area-inset-top,0px);
+}
+.logo{display:flex;align-items:center;gap:9px}
+.logo-ic{width:31px;height:31px;background:var(--ac2);border-radius:9px;display:flex;align-items:center;justify-content:center}
+.logo-ic svg{width:16px;height:16px;fill:#fff}
+.logo-name{font-family:'Syne',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.3px}
+.logo-sub{font-size:10px;color:var(--txt3);margin-top:-2px}
+.hdr-pill{font-size:10px;font-weight:500;background:rgba(52,211,153,.1);color:var(--green);border:1px solid rgba(52,211,153,.2);border-radius:20px;padding:3px 10px;display:flex;align-items:center;gap:5px}
+.dot{width:5px;height:5px;background:var(--green);border-radius:50%;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+
+.pages{
+  position:fixed;
+  top:calc(54px + env(safe-area-inset-top,0px));
+  left:0;right:0;
+  bottom:calc(var(--nav) + env(safe-area-inset-bottom,0px));
+  overflow-y:auto;-webkit-overflow-scrolling:touch;
+}
+.pg{display:none;padding:14px 14px 28px;animation:up .22s ease}
+.pg.on{display:block}
+@keyframes up{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+
+.bnav{
+  position:fixed;bottom:0;left:0;right:0;z-index:100;
+  background:rgba(12,12,16,.97);backdrop-filter:blur(16px);
+  border-top:1px solid var(--border);
+  display:flex;
+  height:calc(var(--nav) + env(safe-area-inset-bottom,0px));
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+.nb{flex:1;background:none;border:none;color:var(--txt3);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;cursor:pointer;padding:8px 0;transition:color .15s;font-family:'DM Sans',sans-serif}
+.nb svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;transition:transform .15s}
+.nb span{font-size:10px;font-weight:500}
+.nb.on{color:var(--ac)}
+.nb.on svg{transform:scale(1.1)}
+
+.pg-title{font-family:'Syne',sans-serif;font-size:19px;font-weight:800;margin-bottom:3px;letter-spacing:-.3px}
+.pg-sub{font-size:12px;color:var(--txt2);margin-bottom:14px;line-height:1.5}
+.sec-lbl{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--txt3);margin-bottom:9px}
+.divider{height:1px;background:var(--border);margin:14px 0}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px}
+
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:14px}
+.sc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:12px 10px}
+.sc-lbl{font-size:9px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:5px}
+.sc-val{font-family:'Syne',sans-serif;font-size:19px;font-weight:700}
+.sc-sub{font-size:9px;color:var(--txt3);margin-top:3px}
+.g{color:var(--green)}.am{color:var(--amber)}.pu{color:var(--ac)}.bl{color:var(--blue)}
+
+.wi{background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.wi-ic{width:36px;height:36px;border-radius:9px;background:rgba(167,139,250,.1);display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0}
+.wi-info{flex:1;min-width:0}
+.wi-name{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wi-meta{font-size:11px;color:var(--txt2);margin-top:2px}
+.badge{font-size:10px;font-weight:500;padding:3px 8px;border-radius:20px;flex-shrink:0}
+.bpu{background:rgba(167,139,250,.12);color:var(--ac)}
+.bg{background:rgba(52,211,153,.12);color:var(--green)}
+.bam{background:rgba(251,191,36,.12);color:var(--amber)}
+.bbl{background:rgba(96,165,250,.12);color:var(--blue)}
+.bpk{background:rgba(244,114,182,.12);color:var(--pink)}
+
+.ttabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.ttab{background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);padding:7px 13px;font-size:12px;font-weight:500;cursor:pointer;color:var(--txt2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.ttab.on{background:rgba(167,139,250,.18);border-color:var(--ac);color:var(--ac)}
+.ttab:active{transform:scale(.95)}
+
+.tblock{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:14px;margin-bottom:10px}
+.tblock-title{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;margin-bottom:3px}
+.tblock-sub{font-size:11px;color:var(--txt2);margin-bottom:12px}
+.exitem{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-bottom:1px solid var(--border)}
+.exitem:last-child{border-bottom:none;padding-bottom:0}
+.ex-num{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;color:var(--ac);width:22px;flex-shrink:0;margin-top:1px}
+.ex-info{flex:1}
+.ex-name{font-size:13px;font-weight:500;line-height:1.4}
+.ex-sets{font-size:11px;color:var(--txt2);margin-top:2px}
+
+.notes-box{background:rgba(251,191,36,.05);border:1px solid rgba(251,191,36,.18);border-radius:var(--r);padding:13px;margin-bottom:12px}
+.notes-title{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--amber);margin-bottom:8px;text-transform:uppercase;letter-spacing:.07em}
+.notes-box ul{list-style:none;display:flex;flex-direction:column;gap:5px}
+.notes-box ul li{font-size:12px;color:var(--txt2);display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.notes-box ul li::before{content:"→";color:var(--amber);font-size:11px;margin-top:1px;flex-shrink:0}
+
+.flbl{font-size:10px;color:var(--txt3);text-transform:uppercase;letter-spacing:.07em;margin-bottom:6px;display:block}
+.ftextarea{width:100%;background:var(--bg);border:1px solid var(--border2);border-radius:var(--rsm);color:var(--txt);padding:10px 12px;font-size:13px;font-family:'DM Sans',sans-serif;outline:none;transition:border-color .2s;resize:vertical;min-height:120px;line-height:1.6}
+.ftextarea:focus{border-color:var(--ac)}
+.btnp{background:var(--ac2);border:none;color:#fff;padding:12px 18px;border-radius:var(--rsm);font-size:14px;font-weight:500;cursor:pointer;width:100%;transition:background .15s,transform .1s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px}
+.btnp:hover{background:var(--ac)}
+.btnp:active{transform:scale(.97)}
+.btnp:disabled{opacity:.5;cursor:not-allowed}
+.btn-sec{background:transparent;border:1px solid var(--border2);color:var(--txt2);padding:10px 14px;border-radius:var(--rsm);font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center;gap:7px;transition:all .15s}
+.btn-sec:hover{border-color:var(--ac);color:var(--ac)}
+.btn-sec:active{transform:scale(.97)}
+
+.rbox{background:rgba(167,139,250,.05);border:1px solid var(--border2);border-radius:var(--r);padding:13px;margin-top:11px}
+.rbox h3{font-family:'Syne',sans-serif;font-size:11px;font-weight:700;color:var(--ac);margin-bottom:9px;letter-spacing:.07em;text-transform:uppercase}
+.rlist{list-style:none;display:flex;flex-direction:column;gap:6px}
+.rlist li{font-size:12px;color:var(--txt2);display:flex;align-items:flex-start;gap:7px;line-height:1.5}
+.rlist li::before{content:"✦";color:var(--ac);font-size:8px;margin-top:4px;flex-shrink:0}
+
+.ai-chip{display:inline-flex;align-items:center;gap:5px;font-size:10px;font-weight:500;background:rgba(167,139,250,.12);color:var(--ac);border-radius:20px;padding:3px 9px;margin-bottom:9px}
+
+.empty{color:var(--txt3);font-size:13px;padding:8px 0;line-height:1.6}
+
+.install-banner{background:rgba(167,139,250,.06);border:1px solid var(--border2);border-radius:var(--r);padding:13px;margin-bottom:14px;display:flex;align-items:flex-start;gap:11px}
+.install-close{background:none;border:none;color:var(--txt3);cursor:pointer;font-size:18px;line-height:1;padding:0;flex-shrink:0}
+
+/* TIMER */
+.timer-wrap{display:flex;flex-direction:column;align-items:center;padding:16px 0 8px}
+.ring-wrap{position:relative;width:210px;height:210px;margin:0 auto 20px}
+.ring-wrap svg{width:210px;height:210px;transform:rotate(-90deg)}
+.ring-bg{fill:none;stroke:var(--card2);stroke-width:10}
+.ring-prog{fill:none;stroke:var(--ac);stroke-width:10;stroke-linecap:round;transition:stroke-dashoffset .5s linear,stroke .3s}
+.timer-center{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center}
+.timer-display{font-family:'Syne',sans-serif;font-size:44px;font-weight:800;letter-spacing:-2px;line-height:1}
+.timer-lbl{font-size:11px;color:var(--txt3);margin-top:5px;letter-spacing:.05em;text-transform:uppercase}
+.tctrl{display:flex;gap:12px;margin-bottom:20px;align-items:center;justify-content:center}
+.tcbtn{border-radius:50%;border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:transform .1s}
+.tcbtn:active{transform:scale(.9)}
+.tcbtn svg{stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tc-sm{width:56px;height:56px;background:var(--card2);color:var(--txt2)}
+.tc-sm svg{width:22px;height:22px}
+.tc-main{width:70px;height:70px;background:var(--ac2);color:#fff}
+.tc-main svg{width:26px;height:26px}
+.presets{display:flex;gap:7px;flex-wrap:wrap;justify-content:center;margin-bottom:16px}
+.tp{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:7px 14px;font-size:12px;font-weight:500;cursor:pointer;color:var(--txt2);transition:all .15s;font-family:'DM Sans',sans-serif}
+.tp.on{background:rgba(167,139,250,.18);border-color:var(--ac);color:var(--ac)}
+.tp:active{transform:scale(.95)}
+
+.sess-item{background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 14px;display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.sess-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.sess-info{flex:1}
+.sess-name{font-size:13px;font-weight:500}
+.sess-time{font-size:11px;color:var(--txt2);margin-top:2px}
+.sess-val{font-family:'Syne',sans-serif;font-size:14px;font-weight:700;color:var(--green)}
+
+/* DIET */
+.dgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.dc{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:13px;cursor:pointer;transition:border-color .15s,background .15s}
+.dc.on{border-color:var(--ac);background:rgba(167,139,250,.06)}
+.dc:active{transform:scale(.97)}
+.dc-ic{font-size:21px;margin-bottom:5px}
+.dc-name{font-family:'Syne',sans-serif;font-size:13px;font-weight:700;margin-bottom:2px}
+.dc-desc{font-size:11px;color:var(--txt3)}
+.mitem{background:var(--card);border:1px solid var(--border);border-radius:var(--rsm);padding:11px 13px;display:flex;align-items:center;gap:11px;margin-bottom:7px}
+.mtime{font-size:11px;color:var(--txt3);width:50px;flex-shrink:0;font-weight:500}
+.mname{font-size:13px;flex:1;line-height:1.4}
+.mkcal{font-size:11px;color:var(--amber);font-weight:500;flex-shrink:0}
+.macros{display:flex;height:7px;background:var(--card2);border-radius:4px;overflow:hidden;margin-bottom:7px}
+.ms{height:100%;transition:width .5s ease}
+.macro-leg{display:flex;gap:12px}
+.ml{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--txt2)}
+.ml-dot{width:7px;height:7px;border-radius:50%}
+
+.spin{display:inline-block;width:13px;height:13px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="logo">
+    <div class="logo-ic"><svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg></div>
+    <div><div class="logo-name">FitPlan</div><div class="logo-sub">Treinador pessoal</div></div>
+  </div>
+  <div class="hdr-pill"><div class="dot"></div>ativo</div>
+</header>
+
+<main class="pages">
+
+<!-- HOME -->
+<div class="pg on" id="pg-home">
+  <div id="install-banner" class="install-banner">
+    <div style="font-size:22px;flex-shrink:0">📲</div>
+    <div style="flex:1">
+      <div style="font-size:13px;font-weight:500;margin-bottom:3px">Instalar como app</div>
+      <div style="font-size:11px;color:var(--txt2);line-height:1.5"><b>iPhone:</b> Compartilhar → Adicionar à Tela de Início<br><b>Android:</b> 3 pontos → Instalar app</div>
+    </div>
+    <button class="install-close" onclick="document.getElementById('install-banner').style.display='none'">×</button>
+  </div>
+
+  <div style="margin-bottom:14px">
+    <div style="font-family:'Syne',sans-serif;font-size:22px;font-weight:800;letter-spacing:-.4px" id="saudacao">Bom treino! 💪</div>
+    <div style="font-size:12px;color:var(--txt2);margin-top:3px" id="data-hoje"></div>
+  </div>
+
+  <div class="row3">
+    <div class="sc"><div class="sc-lbl">Treino ativo</div><div class="sc-val pu" id="h-treino" style="font-size:14px;margin-top:3px">—</div><div class="sc-sub">selecione abaixo</div></div>
+    <div class="sc"><div class="sc-lbl">Exercícios</div><div class="sc-val am" id="h-exs">—</div><div class="sc-sub">hoje</div></div>
+    <div class="sc"><div class="sc-lbl">Blocos</div><div class="sc-val g" id="h-blocos">—</div><div class="sc-sub">no plano</div></div>
+  </div>
+
+  <div class="sec-lbl">Selecionar treino do dia</div>
+  <div class="ttabs" id="home-tabs">
+    <div class="empty" style="font-size:12px">Cole seu treino na aba <span style="color:var(--ac);cursor:pointer" onclick="go('personal',document.querySelectorAll('.nb')[1])">Personal</span>.</div>
+  </div>
+  <div id="home-block"></div>
+
+  <div class="divider"></div>
+  <div class="sec-lbl">Notas gerais do personal</div>
+  <div id="home-notes"><div class="empty" style="font-size:12px">—</div></div>
+</div>
+
+<!-- PERSONAL -->
+<div class="pg" id="pg-personal">
+  <div class="pg-title">💬 Personal Trainer</div>
+  <div class="pg-sub">Cole exatamente o texto que seu personal te manda — o app lê e monta os treinos automaticamente</div>
+
+  <div class="card" style="margin-bottom:12px">
+    <label class="flbl">Texto completo do personal</label>
+    <textarea class="ftextarea" id="personal-txt" style="min-height:180px" placeholder="Cole aqui o texto do seu personal...
+
+Ex:
+TREINO JOÃO - mês 1 e 2
+• alongar todos os dias!
+TREINO A - peito e tríceps
+◦ double press inclinado 4/12
+◦ supino reto 4/12
+..."></textarea>
+    <div style="display:flex;gap:8px;margin-top:4px">
+      <button class="btnp" id="btn-personal" onclick="parsearPersonal()" style="flex:1">
+        <svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+        Aplicar ao app
+      </button>
+      <button class="btn-sec" onclick="limparPersonal()">
+        <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+        Limpar
+      </button>
+    </div>
+  </div>
+
+  <div id="personal-result" style="display:none">
+    <div class="ai-chip">✦ treino lido e aplicado com sucesso</div>
+    <div id="personal-preview"></div>
+  </div>
+</div>
+
+<!-- TREINO -->
+<div class="pg" id="pg-treino">
+  <div class="pg-title">🏋️ Meu Treino</div>
+  <div class="pg-sub" id="treino-pg-sub">Cole seu treino na aba Personal para ver aqui.</div>
+  <div id="treino-tabs-wrap" style="display:none">
+    <div class="ttabs" id="treino-tabs"></div>
+    <div id="treino-block-detail"></div>
+  </div>
+  <div id="treino-empty">
+    <div class="empty">Nenhum treino carregado.<br>Vá à aba <span style="color:var(--ac)">Personal</span> e cole o texto do seu personal.</div>
+  </div>
+</div>
+
+<!-- TIMER -->
+<div class="pg" id="pg-timer">
+  <div class="pg-title">⏱️ Cronômetro</div>
+  <div class="pg-sub">Cronometre sua sessão, série ou descanso</div>
+
+  <div class="timer-wrap">
+    <div class="ring-wrap">
+      <svg viewBox="0 0 210 210">
+        <circle class="ring-bg" cx="105" cy="105" r="90"/>
+        <circle class="ring-prog" id="ring" cx="105" cy="105" r="90"
+          stroke-dasharray="565.5" stroke-dashoffset="0"/>
+      </svg>
+      <div class="timer-center">
+        <div class="timer-display" id="timer-display">00:00</div>
+        <div class="timer-lbl" id="timer-lbl">pronto</div>
+      </div>
+    </div>
+
+    <div class="tctrl">
+      <button class="tcbtn tc-sm" onclick="timerReset()" title="Reset">
+        <svg viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+      </button>
+      <button class="tcbtn tc-main" id="btn-play" onclick="timerToggle()">
+        <svg viewBox="0 0 24 24" id="play-icon"><polygon points="5,3 19,12 5,21" fill="#fff" stroke="none"/></svg>
+      </button>
+      <button class="tcbtn tc-sm" onclick="timerAdd(60)" title="+1 min">
+        <svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+      </button>
+    </div>
+
+    <div style="font-size:11px;color:var(--txt3);text-align:center;margin-bottom:16px">+ adiciona 1 min · Toque no display para pausar</div>
+
+    <div class="sec-lbl" style="text-align:center">Descanso rápido</div>
+    <div class="presets">
+      <div class="tp" onclick="timerSet(30,this)">30s</div>
+      <div class="tp" onclick="timerSet(45,this)">45s</div>
+      <div class="tp" onclick="timerSet(60,this)">1 min</div>
+      <div class="tp" onclick="timerSet(90,this)">1:30</div>
+      <div class="tp" onclick="timerSet(120,this)">2 min</div>
+      <div class="tp" onclick="timerSet(180,this)">3 min</div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <div class="sec-lbl">Histórico da sessão</div>
+  <div id="sess-list"><div class="empty" style="font-size:12px">Nenhuma série salva ainda.</div></div>
+  <div style="display:flex;gap:8px;margin-top:10px">
+    <button class="btn-sec" style="flex:1" onclick="salvarSerie()">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+      Salvar série
+    </button>
+    <button class="btn-sec" onclick="limparHistorico()">
+      <svg viewBox="0 0 24 24" style="width:14px;height:14px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/><path d="M10 11v6M14 11v6M9 6V4h6v2"/></svg>
+      Limpar
+    </button>
+  </div>
+</div>
+
+<!-- DIETA -->
+<div class="pg" id="pg-dieta">
+  <div class="pg-title">🥗 Dieta</div>
+  <div class="pg-sub">Escolha seu plano alimentar</div>
+
+  <div id="dieta-auto-chip" style="display:none;margin-bottom:10px">
+    <div class="ai-chip">✦ sugerida com base no seu treino</div>
+  </div>
+
+  <div class="dgrid">
+    <div class="dc" id="d-hipert" onclick="selDiet('Hipertrofia',this,2500)"><div class="dc-ic">🍗</div><div class="dc-name">Hipertrofia</div><div class="dc-desc">Alta proteína</div></div>
+    <div class="dc" id="d-lowcarb" onclick="selDiet('Low Carb',this,1600)"><div class="dc-ic">🥑</div><div class="dc-name">Low Carb</div><div class="dc-desc">Proteína + gordura</div></div>
+    <div class="dc" id="d-vegana" onclick="selDiet('Vegana',this,1800)"><div class="dc-ic">🥗</div><div class="dc-name">Vegana</div><div class="dc-desc">Base vegetal</div></div>
+    <div class="dc" id="d-med" onclick="selDiet('Mediterrânea',this,2000)"><div class="dc-ic">🫒</div><div class="dc-name">Mediterrânea</div><div class="dc-desc">Equilíbrio</div></div>
+  </div>
+
+  <div id="meal-sec" style="display:none">
+    <div class="card" style="margin-bottom:12px">
+      <div class="sec-lbl" style="margin-bottom:7px">Macros estimados</div>
+      <div class="macros">
+        <div class="ms" id="m-p" style="background:var(--ac)"></div>
+        <div class="ms" id="m-c" style="background:var(--blue)"></div>
+        <div class="ms" id="m-f" style="background:var(--amber)"></div>
+      </div>
+      <div class="macro-leg" style="margin-top:7px">
+        <div class="ml"><div class="ml-dot" style="background:var(--ac)"></div><span id="m-pv">Proteína</span></div>
+        <div class="ml"><div class="ml-dot" style="background:var(--blue)"></div><span id="m-cv">Carbo</span></div>
+        <div class="ml"><div class="ml-dot" style="background:var(--amber)"></div><span id="m-fv">Gordura</span></div>
+      </div>
+    </div>
+    <div class="sec-lbl" id="diet-title">Cardápio</div>
+    <div id="meal-list"></div>
+    <div class="rbox" style="margin-top:4px">
+      <h3>Dicas nutricionais</h3>
+      <ul class="rlist" id="diet-tips"></ul>
+    </div>
+  </div>
+</div>
+
+</main>
+
+<nav class="bnav">
+  <button class="nb on" onclick="go('home',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9,22 9,12 15,12 15,22"/></svg>
+    <span>Início</span>
+  </button>
+  <button class="nb" onclick="go('personal',this)">
+    <svg viewBox="0 0 24 24"><path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z"/></svg>
+    <span>Personal</span>
+  </button>
+  <button class="nb" onclick="go('treino',this)">
+    <svg viewBox="0 0 24 24"><path d="M6.5 6.5h11M6.5 17.5h11M3 12h18M8 6.5V3M16 6.5V3M8 21v-3.5M16 21v-3.5"/></svg>
+    <span>Treino</span>
+  </button>
+  <button class="nb" onclick="go('timer',this)">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+    <span>Timer</span>
+  </button>
+  <button class="nb" onclick="go('dieta',this)">
+    <svg viewBox="0 0 24 24"><path d="M3 11l19-9-9 19-2-8-8-2z"/></svg>
+    <span>Dieta</span>
+  </button>
+</nav>
+
+<script>
+var APP={treinos:{},notas:[],treinoAtivo:null,sessoes:[]};
+
+function go(id,btn){
+  document.querySelectorAll('.pg').forEach(function(p){p.classList.remove('on')});
+  document.getElementById('pg-'+id).classList.add('on');
+  document.querySelectorAll('.nb').forEach(function(b){b.classList.remove('on')});
+  btn.classList.add('on');
+}
+
+/* GREET */
+(function(){
+  var h=new Date().getHours();
+  document.getElementById('saudacao').textContent=h<12?'Bom dia ☀️':h<18?'Boa tarde 💪':'Boa noite 🌙';
+  var ds=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+  var ms=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  var n=new Date();
+  document.getElementById('data-hoje').textContent=ds[n.getDay()]+', '+n.getDate()+' de '+ms[n.getMonth()]+' · '+n.getFullYear();
+})();
+
+/* ============================================================
+   PARSER DO TEXTO DO PERSONAL
+   ============================================================ */
+function parseTreino(raw){
+  var linhas=raw.split('\n').map(function(l){return l.replace(/\t/g,' ').trim()}).filter(function(l){return l.length>0});
+  var notas=[];
+  var blocos={};
+  var blocoAtual=null;
+  /* Regex para cabeçalho de bloco: TREINO A, TREINO B, etc. (aceita TRIENO tb) */
+  var BLOCO_RE=/^TREI[NI]O\s+([A-Ea-e])\s*[-\u2013\u2014]?\s*(.*)/i;
+  /* Regex para linha de exercício: começa com ◦ • - * ▪ ou similar */
+  var EX_RE=/^[◦•\-\*▪\u2013\u2022]\s*(.+)/;
+
+  for(var i=0;i<linhas.length;i++){
+    var l=linhas[i];
+    var mB=l.match(BLOCO_RE);
+    if(mB){
+      blocoAtual=mB[1].toUpperCase();
+      blocos[blocoAtual]={letra:blocoAtual,nome:(mB[2]||'Treino '+blocoAtual).trim(),exercicios:[]};
+      continue;
+    }
+    var mE=l.match(EX_RE);
+    if(mE){
+      var exParsed=parseExercicio(mE[1]);
+      if(blocoAtual&&blocos[blocoAtual]){
+        blocos[blocoAtual].exercicios.push(exParsed);
+      } else {
+        notas.push(mE[1].trim());
+      }
+      continue;
+    }
+    /* Linhas sem bullet antes do primeiro bloco = nota geral */
+    if(!blocoAtual&&l.length>2&&!l.match(/^TREINO\s+\w+.*m[eê]s/i)&&!l.match(/^TREINO\s+\w+\s*[-\u2013]?\s*$/i)){
+      /* ignora linha de cabeçalho geral tipo "TREINO JOÃO - mês 1 e 2" */
+      if(!l.match(/TREINO\s+\w+\s*[-\u2013]\s*m[eê]s/i)){
+        notas.push(l);
+      }
+    }
+  }
+  return{blocos:blocos,notas:notas};
+}
+
+function parseExercicio(str){
+  str=str.trim();
+  /* Detecta séries/reps: 4/12, 3/10"+12, 4x12, 3/15, etc. */
+  var mSR=str.match(/(\d+)[\/x\u00d7](\d+[+"\u201d\d]*)\s*(2["\u201d])?/i);
+  var nome=str;var sets='';var obs='';
+  if(mSR){
+    var idx=str.indexOf(mSR[0]);
+    nome=str.substring(0,idx).replace(/\s+$/,'').trim();
+    sets=mSR[1]+'\u00d7'+mSR[2].replace(/["\u201d]/g,'"');
+    if(mSR[3])obs='pausa 2"';
+  }
+  nome=nome.charAt(0).toUpperCase()+nome.slice(1);
+  return{nome:nome,sets:sets,obs:obs};
+}
+
+function parsearPersonal(){
+  var raw=document.getElementById('personal-txt').value.trim();
+  if(!raw)return;
+  var btn=document.getElementById('btn-personal');
+  btn.disabled=true;
+  btn.innerHTML='<div class="spin"></div> Lendo...';
+
+  setTimeout(function(){
+    var result=parseTreino(raw);
+    APP.treinos=result.blocos;
+    APP.notas=result.notas;
+
+    renderPersonalResult(result);
+    renderHome(result);
+    renderTreinoPg(result);
+    autoSelecionarDieta();
+
+    document.getElementById('personal-result').style.display='block';
+    btn.disabled=false;
+    btn.innerHTML='<svg viewBox="0 0 24 24" style="width:15px;height:15px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg> Aplicar ao app';
+  },300);
+}
+
+function limparPersonal(){
+  document.getElementById('personal-txt').value='';
+  document.getElementById('personal-result').style.display='none';
+}
+
+function autoSelecionarDieta(){
+  /* Treino com muitos grupos musculares = hipertrofia */
+  var qtd=Object.keys(APP.treinos).length;
+  if(qtd>=4){
+    var el=document.getElementById('d-hipert');
+    selDiet('Hipertrofia',el,2500);
+    document.getElementById('dieta-auto-chip').style.display='block';
+  }
+}
+
+/* RENDER PERSONAL RESULT */
+function renderPersonalResult(result){
+  var letras=Object.keys(result.blocos).sort();
+  var html='';
+  if(result.notas.length){
+    html+='<div class="notes-box"><div class="notes-title">Orientações gerais</div><ul>';
+    result.notas.forEach(function(n){html+='<li>'+n+'</li>'});
+    html+='</ul></div>';
+  }
+  letras.forEach(function(l){
+    var b=result.blocos[l];
+    html+='<div class="tblock"><div class="tblock-title">Treino '+l+' \u2014 '+b.nome+'</div>';
+    html+='<div class="tblock-sub">'+b.exercicios.length+' exerc\u00edcios</div>';
+    b.exercicios.forEach(function(ex,i){
+      html+='<div class="exitem"><div class="ex-num">'+(i+1)+'</div><div class="ex-info">';
+      html+='<div class="ex-name">'+ex.nome+'</div>';
+      if(ex.sets||ex.obs)html+='<div class="ex-sets">'+(ex.sets||'')+(ex.sets&&ex.obs?' \u00b7 ':'')+ex.obs+'</div>';
+      html+='</div></div>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('personal-preview').innerHTML=html;
+}
+
+/* RENDER HOME */
+var IC={A:'🏋️',B:'🦵',C:'💪',D:'🏅',E:'🍑'};
+var CORES_B={A:'bpu',B:'bg',C:'bam',D:'bbl',E:'bpk'};
+
+function renderHome(result){
+  var letras=Object.keys(result.blocos).sort();
+  document.getElementById('h-blocos').textContent=letras.length;
+
+  /* notas */
+  if(result.notas.length){
+    var html='<div class="notes-box"><div class="notes-title">Orientações gerais</div><ul>';
+    result.notas.forEach(function(n){html+='<li>'+n+'</li>'});
+    html+='</ul></div>';
+    document.getElementById('home-notes').innerHTML=html;
+  }
+
+  /* tabs */
+  var tabsEl=document.getElementById('home-tabs');
+  tabsEl.innerHTML='';
+  letras.forEach(function(l,i){
+    var btn=document.createElement('div');
+    btn.className='ttab'+(i===0?' on':'');
+    btn.textContent=l+' \u00b7 '+result.blocos[l].nome.split(' ')[0];
+    btn.addEventListener('click',(function(letra,el){return function(){
+      document.querySelectorAll('#home-tabs .ttab').forEach(function(t){t.classList.remove('on')});
+      el.classList.add('on');
+      renderHomeBloco(letra);
+    }})(l,btn));
+    tabsEl.appendChild(btn);
+  });
+
+  if(letras.length>0){APP.treinoAtivo=letras[0];renderHomeBloco(letras[0]);}
+}
+
+function renderHomeBloco(letra){
+  var b=APP.treinos[letra];if(!b)return;
+  document.getElementById('h-treino').textContent='Treino '+letra;
+  document.getElementById('h-exs').textContent=b.exercicios.length;
+  APP.treinoAtivo=letra;
+  var html='';
+  b.exercicios.forEach(function(ex,i){
+    html+='<div class="wi"><div class="wi-ic">'+(IC[letra]||'💪')+'</div>';
+    html+='<div class="wi-info"><div class="wi-name">'+ex.nome+'</div>';
+    if(ex.sets)html+='<div class="wi-meta">'+ex.sets+(ex.obs?' \u00b7 '+ex.obs:'')+'</div>';
+    html+='</div><span class="badge '+(CORES_B[letra]||'bpu')+'">'+((ex.sets||'\u2014').split('\u00d7')[0])+'</span></div>';
+  });
+  document.getElementById('home-block').innerHTML=html;
+}
+
+/* RENDER TREINO PAGE */
+function renderTreinoPg(result){
+  var letras=Object.keys(result.blocos).sort();
+  if(!letras.length)return;
+  document.getElementById('treino-empty').style.display='none';
+  document.getElementById('treino-tabs-wrap').style.display='block';
+  var total=Object.values(result.blocos).reduce(function(s,b){return s+b.exercicios.length},0);
+  document.getElementById('treino-pg-sub').textContent=letras.length+' blocos carregados \u00b7 '+total+' exerc\u00edcios no total';
+  var tabsEl=document.getElementById('treino-tabs');
+  tabsEl.innerHTML='';
+  letras.forEach(function(l,i){
+    var btn=document.createElement('div');
+    btn.className='ttab'+(i===0?' on':'');
+    btn.textContent=l+' \u2014 '+result.blocos[l].nome;
+    btn.addEventListener('click',(function(letra,el){return function(){
+      document.querySelectorAll('#treino-tabs .ttab').forEach(function(t){t.classList.remove('on')});
+      el.classList.add('on');
+      renderTreinoDetalhe(letra);
+    }})(l,btn));
+    tabsEl.appendChild(btn);
+  });
+  renderTreinoDetalhe(letras[0]);
+}
+
+function renderTreinoDetalhe(letra){
+  var b=APP.treinos[letra];if(!b)return;
+  var html='<div class="tblock">';
+  html+='<div class="tblock-title">'+(IC[letra]||'🏋️')+' Treino '+letra+' \u2014 '+b.nome+'</div>';
+  html+='<div class="tblock-sub">'+b.exercicios.length+' exerc\u00edcios</div>';
+  b.exercicios.forEach(function(ex,i){
+    html+='<div class="exitem"><div class="ex-num">'+(i+1)+'</div><div class="ex-info">';
+    html+='<div class="ex-name">'+ex.nome+'</div>';
+    if(ex.sets||ex.obs)html+='<div class="ex-sets">'+(ex.sets||'')+(ex.sets&&ex.obs?' \u00b7 ':'')+ex.obs+'</div>';
+    html+='</div><span class="badge '+(CORES_B[letra]||'bpu')+'">'+(ex.sets||'\u2014')+'</span></div>';
+  });
+  html+='</div>';
+  document.getElementById('treino-block-detail').innerHTML=html;
+}
+
+/* ============================================================
+   CRONÔMETRO
+   ============================================================ */
+var T={running:false,elapsed:0,preset:0,iv:null,sessoes:[]};
+var CIRC=2*Math.PI*90; /* r=90 */
+
+function fmt(s){var m=Math.floor(s/60);s=s%60;return(m<10?'0':'')+m+':'+(s<10?'0':'')+s;}
+
+function updateRing(){
+  var ring=document.getElementById('ring');
+  var disp=document.getElementById('timer-display');
+  var lbl=document.getElementById('timer-lbl');
+  disp.textContent=fmt(T.elapsed);
+  if(T.preset>0){
+    var ratio=Math.min(T.elapsed/T.preset,1);
+    ring.style.strokeDashoffset=CIRC*(1-ratio);
+    if(T.elapsed>=T.preset){
+      ring.style.stroke='var(--green)';
+      lbl.textContent='conclu\u00eddo \u2713';
+      if(T.running){timerPause();vibrate();}
+    } else {
+      ring.style.stroke='var(--ac)';
+      lbl.textContent=fmt(T.preset-T.elapsed)+' restando';
+    }
+  } else {
+    ring.style.strokeDashoffset=0;
+    ring.style.stroke='var(--ac)';
+    lbl.textContent=T.running?'em andamento':'pronto';
+  }
+}
+
+function vibrate(){try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}}
+
+function timerToggle(){T.running?timerPause():timerStart();}
+
+function timerStart(){
+  T.running=true;
+  T.iv=setInterval(function(){T.elapsed++;updateRing();},1000);
+  document.getElementById('play-icon').innerHTML='<rect x="6" y="4" width="4" height="16" fill="#fff" stroke="none"/><rect x="14" y="4" width="4" height="16" fill="#fff" stroke="none"/>';
+  document.getElementById('btn-play').style.background='var(--ac)';
+}
+
+function timerPause(){
+  T.running=false;
+  clearInterval(T.iv);
+  document.getElementById('play-icon').innerHTML='<polygon points="5,3 19,12 5,21" fill="#fff" stroke="none"/>';
+  document.getElementById('btn-play').style.background='var(--ac2)';
+  document.getElementById('timer-lbl').textContent='pausado';
+}
+
+function timerReset(){
+  timerPause();
+  T.elapsed=0;T.preset=0;
+  document.getElementById('ring').style.strokeDashoffset='0';
+  document.getElementById('ring').style.stroke='var(--ac)';
+  document.getElementById('timer-display').textContent='00:00';
+  document.getElementById('timer-lbl').textContent='pronto';
+  document.querySelectorAll('.tp').forEach(function(t){t.classList.remove('on')});
+}
+
+function timerSet(sec,el){
+  timerReset();
+  T.preset=sec;
+  document.querySelectorAll('.tp').forEach(function(t){t.classList.remove('on')});
+  el.classList.add('on');
+  updateRing();
+  timerStart();
+}
+
+function timerAdd(sec){
+  if(T.preset>0)T.preset+=sec; else T.elapsed=Math.max(0,T.elapsed+sec);
+  updateRing();
+}
+
+document.getElementById('timer-display').addEventListener('click',function(){timerToggle();});
+
+function salvarSerie(){
+  if(!T.elapsed)return;
+  APP.sessoes.push({time:T.elapsed,ts:new Date()});
+  renderSessoes();
+  timerReset();
+}
+
+function renderSessoes(){
+  var el=document.getElementById('sess-list');
+  if(!APP.sessoes.length){el.innerHTML='<div class="empty" style="font-size:12px">Nenhuma s\u00e9rie salva ainda.</div>';return;}
+  var cores=['var(--ac)','var(--green)','var(--amber)','var(--blue)','var(--pink)'];
+  var html='';
+  APP.sessoes.forEach(function(s,i){
+    var h=s.ts.getHours();var m=s.ts.getMinutes();
+    var hora=(h<10?'0':'')+h+':'+(m<10?'0':'')+m;
+    html+='<div class="sess-item"><div class="sess-dot" style="background:'+cores[i%cores.length]+'"></div>';
+    html+='<div class="sess-info"><div class="sess-name">S\u00e9rie '+(i+1)+'</div><div class="sess-time">'+hora+'</div></div>';
+    html+='<div class="sess-val">'+fmt(s.time)+'</div></div>';
+  });
+  var total=APP.sessoes.reduce(function(s,x){return s+x.time},0);
+  html+='<div style="font-size:12px;color:var(--txt3);text-align:right;margin-top:5px">Total: <span style="color:var(--green);font-weight:500">'+fmt(total)+'</span></div>';
+  el.innerHTML=html;
+}
+
+function limparHistorico(){APP.sessoes=[];renderSessoes();}
+
+/* ============================================================
+   DIETA
+   ============================================================ */
+var MEALS={
+  'Hipertrofia':[{t:'07:00',n:'Omelete 4 claras + aveia + banana',k:480},{t:'10:00',n:'Whey protein + frutas + amendoim',k:360},{t:'13:00',n:'Arroz + feijão + frango + ovo + salada',k:700},{t:'16:00',n:'Tapioca + atum + requeijão',k:310},{t:'19:00',n:'Carne magra + batata doce + brócolis',k:650},{t:'21:30',n:'Iogurte grego + mel + granola',k:220}],
+  'Low Carb':[{t:'07:00',n:'Ovos mexidos + abacate + café s/ açúcar',k:340},{t:'10:00',n:'Castanhas + muçarela de búfala',k:200},{t:'13:00',n:'Frango grelhado + salada + azeite',k:440},{t:'16:00',n:'Iogurte grego integral',k:160},{t:'19:00',n:'Salmão grelhado + legumes assados',k:490},{t:'21:30',n:'Cottage + castanhas',k:150}],
+  'Vegana':[{t:'07:00',n:'Smoothie açaí + banana + chia + granola',k:320},{t:'10:00',n:'Maçã + pasta de amendoim',k:230},{t:'13:00',n:'Bowl grão-de-bico + quinoa + legumes',k:450},{t:'16:00',n:'Mix frutas secas + nozes',k:210},{t:'19:00',n:'Lentilha + arroz integral + couve',k:490},{t:'21:30',n:'Leite vegetal + aveia + canela',k:180}],
+  'Mediterrânea':[{t:'07:00',n:'Pão integral + azeite + tomate + azeitona',k:320},{t:'10:00',n:'Iogurte + mel + nozes',k:240},{t:'13:00',n:'Peixe grelhado + quinoa + salada colorida',k:540},{t:'16:00',n:'Hummus + palitos de legumes',k:190},{t:'19:00',n:'Massa integral + atum + tomate',k:500},{t:'21:30',n:'Uva + queijo branco + ervas',k:170}]
+};
+var MACROS={'Hipertrofia':{p:40,c:40,f:20},'Low Carb':{p:45,c:15,f:40},'Vegana':{p:25,c:55,f:20},'Mediterrânea':{p:30,c:45,f:25}};
+var TIPS={
+  'Hipertrofia':['Consuma 2g de proteína por kg de peso corporal','Coma carboidrato antes e após o treino','Não pule refeições — músculo precisa de combustível constante','Durma 8h para maximizar a síntese proteica'],
+  'Low Carb':['Beba pelo menos 2,5L de água por dia','Mantenha carboidratos abaixo de 50g/dia','Priorize gorduras boas: azeite, abacate, oleaginosas','Coma a cada 3h para manter o metabolismo'],
+  'Vegana':['Combine leguminosas + cereais para proteína completa','Suplemente vitamina B12 e D3','Inclua chia e linhaça para ômega-3','Consuma ferro com vitamina C para melhor absorção'],
+  'Mediterrânea':['Use azeite extra-virgem como gordura principal','Coma peixe pelo menos 2× por semana','Ervas frescas substituem o sal com mais sabor','Inclua leguminosas em pelo menos 1 refeição/dia']
+};
+
+function selDiet(nome,el,kcal){
+  document.querySelectorAll('.dc').forEach(function(c){c.classList.remove('on')});
+  el.classList.add('on');
+  var ml=document.getElementById('meal-list');ml.innerHTML='';
+  (MEALS[nome]||[]).forEach(function(m){
+    var d=document.createElement('div');d.className='mitem';
+    d.innerHTML='<span class="mtime">'+m.t+'</span><span class="mname">'+m.n+'</span><span class="mkcal">'+m.k+' kcal</span>';
+    ml.appendChild(d);
+  });
+  document.getElementById('diet-title').textContent='Cardápio \u2014 '+nome+' ('+kcal+' kcal/dia)';
+  var tl=document.getElementById('diet-tips');tl.innerHTML='';
+  (TIPS[nome]||[]).forEach(function(t){var li=document.createElement('li');li.textContent=t;tl.appendChild(li)});
+  document.getElementById('meal-sec').style.display='block';
+  var mc=MACROS[nome]||{p:33,c:34,f:33};
+  document.getElementById('m-p').style.width=mc.p+'%';
+  document.getElementById('m-c').style.width=mc.c+'%';
+  document.getElementById('m-f').style.width=mc.f+'%';
+  document.getElementById('m-pv').textContent='Proteína '+mc.p+'%';
+  document.getElementById('m-cv').textContent='Carbo '+mc.c+'%';
+  document.getElementById('m-fv').textContent='Gordura '+mc.f+'%';
+}
+</script>
+</body>
+</html>
